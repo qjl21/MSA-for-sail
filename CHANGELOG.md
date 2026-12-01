@@ -1,5 +1,36 @@
 # MSA CHANGELOG
 
+## [0.1.1+v0.1.1] - 2026-12
+
+### Features
+
+- Added a CSR-based sparse FMHA prefill backend on PPU, including q2k-to-k2q
+  CSR construction, schedule preparation, split forward kernels, and an
+  online-softmax combine kernel.
+- Added flat and paged KV support, stream-aware and graph-safe planning, and
+  device-side scheduler metadata recomputation for graph replay. NHD is the
+  default paged KV layout, and non-contiguous Q is supported when its head_dim
+  axis is dense and its strides are positive and 16-byte aligned.
+- Added bf16 support on PPU0010 and bf16/fp8 variants on PPU0015. The CSR
+  prefill path supports head_dim 128, KV block size 128, and top-k values of
+  4, 8, 16, and 32.
+- Added content-hash JIT caching, parallel kernel-variant prewarming, a
+  compile-only CLI, and `scripts/clear_fmha_cache.sh` for clearing legacy and
+  transitive-header caches.
+
+### Bug Fixes
+
+- Use 64-bit page strides in AIU paged K/V loads to prevent 32-bit overflow
+  when calculating page addresses.
+
+### CI
+
+- Added a temporary wheel upload workflow and a nightly wheel build workflow.
+
+### Packaging
+
+- Wheels built from this tag use version `0.1.1+v0.1.1.ppu<sdk>`.
+
 ## [0.1.1+v0.1.0] - 2026-11
 
 Alpha release of MSA (MiniMax Sparse Attention), the `msa_for_sail` package for
