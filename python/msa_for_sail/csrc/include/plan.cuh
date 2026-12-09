@@ -1107,6 +1107,8 @@ __global__ void plan_kernel(
       // Nosplit decided AND the task tables were modified: re-run phase0 to
       // restore nosplit task assignment. Skipped when phase1 did not run and
       // phase2 made no move/split — the tables still hold the phase0 result.
+      // Finish every warp's split decision before phase0 resets sm_cost.
+      __syncthreads();
       phase0_nosplit_greedy<true, false>(state, num_buckets, num_heads,
                                          nullptr, nullptr);
     }
